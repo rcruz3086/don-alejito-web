@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Nosotros · Papelería Don Alejito{% endblock %}
+{% block description %}Conoce la historia, el origen del nombre, la misión y la visión de Papelería Don Alejito.{% endblock %}
+
+{% block content %}
+  <section class="hero card" aria-labelledby="historia-titulo">
+    <div>
+      <span class="badge">Nuestra historia</span>
+      <h1 id="historia-titulo">Papelería Don Alejito</h1>
+      <p class="lead">
+        Un negocio de barrio que creció junto a sus clientes, acompañando
+        tareas, proyectos y celebraciones con útiles, detalles y trabajos
+        personalizados.
+      </p>
+
+      <!-- Texto borrador: pendiente de validación con la propietaria. -->
+      <p>
+        «Don Alejito» nació como un homenaje familiar: el nombre recuerda a
+        don Alejandro, quien impulsó el primer local con esfuerzo y cercanía.
+        Lo que comenzó como un pequeño mostrador de útiles escolares se
+        convirtió, con los años, en un espacio donde vecinos y estudiantes
+        encuentran papelería, regalos y asesoría para sus ideas.
+      </p>
+      <p>
+        Hoy mantenemos el mismo compromiso de siempre: atención amable,
+        precios justos y productos de calidad para la escuela, la oficina y
+        los momentos especiales.
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer">
+          Ver Instagram
+        </a>
+        <a class="btn btn--ghost" href="{{ url_for('auth.login') }}">Acceso administrativo</a>
+      </div>
+    </div>
+
+    <figure class="hero__media">
+      <div class="media-placeholder" role="img"
+           aria-label="Espacio reservado para la fotografía de los inicios del local">
+        <strong>Foto de los inicios del local</strong>
+        <small>Pendiente de cargar con autorización de la propietaria</small>
+      </div>
+      <figcaption>Nuestros primeros años atendiendo a la comunidad.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" aria-labelledby="mision-vision-titulo">
+    <div class="section__header">
+      <h2 id="mision-vision-titulo">Lo que nos mueve</h2>
+      <p class="muted">Misión y visión de Papelería Don Alejito.</p>
+    </div>
+
+    <div class="grid grid--2">
+      <article class="card card--accent">
+        <h3>Misión</h3>
+        <p>
+          Ofrecer útiles escolares, papelería y trabajos personalizados de
+          calidad, con atención cercana y precios accesibles, para apoyar el
+          estudio, el trabajo y la creatividad de nuestras familias.
+        </p>
+      </article>
+
+      <article class="card card--accent card--blue">
+        <h3>Visión</h3>
+        <p>
+          Ser la papelería de referencia en la comunidad, reconocida por su
+          servicio cálido, su variedad de productos y su capacidad de
+          innovar sin perder la esencia de un negocio familiar.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="card section" aria-labelledby="nombre-titulo">
+    <span class="badge badge--blue">Origen del nombre</span>
+    <h2 id="nombre-titulo">¿Por qué «Don Alejito»?</h2>
+    <p>
+      El nombre es un homenaje a don Alejandro, figura querida por la familia
+      y por los primeros clientes del local. Su forma cariñosa, «Don Alejito»,
+      quedó como identidad del negocio: un recordatorio de que detrás de cada
+      cuaderno y cada detalle hay personas que confían en nosotros.
+    </p>
+    <p class="muted">
+      Reseña sujeta a validación con la propietaria antes de la publicación
+      definitiva.
+    </p>
+  </section>
+{% endblock %}

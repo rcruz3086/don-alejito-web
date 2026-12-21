@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Categorías · Panel Don Alejito{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <span class="badge badge--blue">HU-09</span>
+      <h1>Categorías</h1>
+      <p class="muted">
+        Administra las categorías del catálogo. Una categoría con productos
+        asociados no se puede eliminar.
+      </p>
+    </div>
+    <a class="btn btn--ghost" href="{{ url_for('admin.dashboard') }}">&larr; Volver al panel</a>
+  </header>
+
+  {% if error %}
+    <div class="alert alert--error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <div class="admin-split">
+    <section class="card" aria-labelledby="form-categoria-titulo">
+      <h2 id="form-categoria-titulo">
+        {% if editando %}Editar categoría{% else %}Nueva categoría{% endif %}
+      </h2>
+
+      {% if editando %}
+        <p class="muted">
+          Editando «{{ editando.nombre }}». Slug actual:
+          <code>{{ editando.slug }}</code>. El slug se regenera al guardar el
+          nombre.
+        </p>
+        <form method="post"
+              action="{{ url_for('admin.editar_categoria', categoria_id=editando.id) }}"
+              novalidate>
+      {% else %}
+        <p class="muted">
+          El slug se genera automáticamente a partir del nombre.
+        </p>
+        <form method="post" action="{{ url_for('admin.crear_categoria') }}" novalidate>
+      {% endif %}
+
+        <div class="form-field">
+          <label for="nombre">Nombre</label>
+          <input class="form-control" id="nombre" name="nombre" type="text"
+                 maxlength="80" required placeholder="Ej. Útiles escolares"
+                 value="{{ form.nombre if form is defined else '' }}">
+          <p class="form-hint">Obligatorio, máximo 80 caracteres y único.</p>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">
+            {% if editando %}Guardar cambios{% else %}Crear categoría{% endif %}
+          </button>
+          {% if editando %}
+            <a class="btn btn--ghost" href="{{ url_for('admin.categorias') }}">Cancelar</a>
+          {% endif %}
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="lista-categorias-titulo">
+      <h2 id="lista-categorias-titulo">Categorías registradas</h2>
+
+      {% if categorias %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Slug</th>
+                <th scope="col" class="text-right">Productos</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for categoria in categorias %}
+                <tr>
+                  <td><strong>{{ categoria.nombre }}</strong></td>
+                  <td><code>{{ categoria.slug }}</code></td>
+                  <td class="text-right">{{ categoria.productos_count }}</td>
+                  <td>
+                    <div class="table-actions">
+                      <a class="btn btn--ghost btn--sm"
+                         href="{{ url_for('admin.editar_categoria', categoria_id=categoria.id) }}">
+                        Editar
+                      </a>
+                      <form class="inline-form" method="post"
+                            action="{{ url_for('admin.eliminar_categoria', categoria_id=categoria.id) }}"
+                            onsubmit="return confirm('¿Eliminar esta categoría? Esta acción no se puede deshacer.');">
+                        <button class="btn btn--danger btn--sm" type="submit"
+                                {% if categoria.productos_count > 0 %}
+                                  title="Tiene {{ categoria.productos_count }} producto(s) asociado(s)"
+                                {% endif %}>
+                          Eliminar
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">Aún no hay categorías registradas.</p>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

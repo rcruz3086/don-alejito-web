@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Promociones · Panel Don Alejito{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <span class="badge badge--yellow">HU-10</span>
+      <h1>Promociones</h1>
+      <p class="muted">Módulo en construcción.</p>
+    </div>
+    <a class="btn btn--ghost" href="{{ url_for('admin.dashboard') }}">&larr; Volver al panel</a>
+  </header>
+
+  <div class="alert alert--info" role="status">
+    El CRUD de promociones se implementará en la siguiente iteración, validando
+    que la fecha de fin sea mayor o igual a la de inicio.
+  </div>
+
+  <section class="card">
+    <h2>Alcance previsto</h2>
+    <ul>
+      <li>Alta y edición con validación de fechas.</li>
+      <li>Vigencia automática según la fecha actual.</li>
+      <li>Asociación de productos a cada promoción.</li>
+    </ul>
+  </section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Productos · Panel Don Alejito{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <span class="badge">HU-08</span>
+      <h1>Productos</h1>
+      <p class="muted">Módulo en construcción.</p>
+    </div>
+    <a class="btn btn--ghost" href="{{ url_for('admin.dashboard') }}">&larr; Volver al panel</a>
+  </header>
+
+  <div class="alert alert--info" role="status">
+    El CRUD de productos (activar/desactivar, temporada, novedad y precio
+    fijo/referencial) se implementará en la siguiente iteración.
+  </div>
+
+  <section class="card">
+    <h2>Alcance previsto</h2>
+    <ul>
+      <li>Listado con filtros por categoría y estado.</li>
+      <li>Alta y edición con validación de precio según tipo.</li>
+      <li>Desactivación sin borrar y confirmación al eliminar.</li>
+    </ul>
+  </section>
+{% endblock %}

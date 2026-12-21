@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Panel administrativo · Papelería Don Alejito{% endblock %}
+{% block description %}Panel de administración de Papelería Don Alejito.{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <span class="badge">Sesión activa</span>
+      <h1>Hola, {{ user|default('propietaria') }}</h1>
+      <p class="muted">
+        Rol: {{ rol|default('propietaria') }} · Gestiona el contenido del sitio desde aquí.
+      </p>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <button class="btn btn--ghost" type="submit">Cerrar sesión</button>
+    </form>
+  </header>
+
+  <section class="section" aria-labelledby="gestion-titulo">
+    <div class="section__header">
+      <h2 id="gestion-titulo">Gestión del catálogo</h2>
+      <p class="muted">Elige el módulo que quieres administrar.</p>
+    </div>
+
+    <div class="grid grid--3">
+      <a class="admin-card" href="{{ url_for('admin.productos') }}">
+        <span class="card__icon" aria-hidden="true">P</span>
+        <h2>Productos</h2>
+        <p>HU-08: alta, edición, activación y temporada de productos.</p>
+        <span class="admin-card__cta">Abrir módulo &rarr;</span>
+      </a>
+
+      <a class="admin-card admin-card--blue" href="{{ url_for('admin.categorias') }}">
+        <span class="card__icon" aria-hidden="true">C</span>
+        <h2>Categorías</h2>
+        <p>Organiza las categorías del catálogo y consulta sus productos.</p>
+        <span class="admin-card__cta">Abrir módulo &rarr;</span>
+      </a>
+
+      <a class="admin-card admin-card--yellow" href="{{ url_for('admin.promociones') }}">
+        <span class="card__icon" aria-hidden="true">R</span>
+        <h2>Promociones</h2>
+        <p>HU-10: vigencias, fechas y productos asociados.</p>
+        <span class="admin-card__cta">Abrir módulo &rarr;</span>
+      </a>
+    </div>
+  </section>
+
+  <p class="muted">
+    Vista pública: <a href="{{ url_for('public.nosotros') }}">/nosotros</a> ·
+    Estado del servicio: <a href="{{ url_for('public.health') }}">/api/health</a>
+  </p>
+{% endblock %}

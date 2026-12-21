@@ -60,3 +60,47 @@ don-alejito-web/
     ├── js/
     │   └── main.js
     └── img/
+
+## Bitácora de progreso (actualizar en cada cierre de tarea)
+
+### Cierre 2026-12-21 — HU-06 + HU-07 (base)
+
+- **Rama activa:** `feat/hu06-hu07-base` (sincronizada con `origin/main`).
+- **Historias atendidas:** HU-06 (vista pública «Nosotros») y HU-07 (login/logout con PostgreSQL, rutas protegidas). HU-08, HU-09 y HU-10 quedan pendientes.
+- **Endpoints implementados:**
+  - `GET /` → redirección 302 a `/nosotros`.
+  - `GET /nosotros` → `templates/nosotros.html`.
+  - `GET /api/health` → `{"status": "ok"}`.
+  - `GET|POST /admin/login` → autenticación contra `usuarios`.
+  - `POST /admin/logout` → cierre de sesión (solo POST; GET responde 405).
+  - `GET /admin` → dashboard protegido con `@login_required`.
+  - `GET /admin/productos`, `GET /admin/categorias`, `GET /admin/promociones` → vistas provisionales protegidas para HU-08/09/10.
+- **Estructura:** `app.py` usa `create_app()`, registra los blueprints `public`, `auth` y `admin`, y centraliza `SECRET_KEY`, `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE`, `INSTAGRAM_URL` y el año del footer.
+- **Archivos creados:** `routes/__init__.py`, `routes/public.py`, `routes/auth.py`, `routes/admin.py`, `templates/base.html`, `templates/admin/dashboard.html`, `templates/admin/productos.html`, `templates/admin/categorias.html`, `templates/admin/promociones.html`.
+- **Archivos modificados:** `app.py`, `templates/nosotros.html`, `templates/admin/login.html`, `static/css/base.css`, `static/css/layout.css`, `static/css/components.css`, `static/css/variables.css`, `.env.example`, `AGENTS.MD`.
+- **Corrección en `variables.css`:** se retiraron los delimitadores Markdown (cercas de código y encabezado) que impedían aplicar los tokens. Los valores de la paleta, tipografía, espaciados, radios y sombras no cambiaron.
+- **Base de datos:** sin cambios en `database/schema.sql`. El login consulta `usuarios (id, username, password_hash, rol, activo)` con `get_db_connection()` y valida únicamente con `check_password_hash`; la sesión guarda `admin_id`, `admin_user` y `admin_rol`.
+- **Seguridad:** cookies `HttpOnly` y `SameSite=Lax`, `session.clear()` al iniciar sesión correctamente y al cerrar sesión, mensaje genérico «Usuario o contraseña incorrectos.» sin distinguir usuario de clave. No se almacenan contraseñas en texto plano ni se versiona `.env`.
+- **Pruebas ejecutadas:** `python -m py_compile` sobre `app.py`, `db.py` y los tres blueprints; renderizado de las seis plantillas con Jinja2; verificación de llaves balanceadas y ausencia de delimitadores Markdown en los cuatro archivos CSS; smoke test real con `app.test_client()` y el `venv` de Windows: `/` 302, `/nosotros` 200, `/api/health` 200, `/admin` anónimo 302, login inválido 200 con mensaje genérico, login real contra PostgreSQL 302, dashboard y vistas provisionales 200, logout 302 y `/admin` posterior 302. `GET /admin/logout` responde 405 por diseño (solo POST).
+- **Siguiente paso pendiente:** implementar HU-08 (CRUD de productos), HU-09 (CRUD de categorías con bloqueo de borrado) y HU-10 (CRUD de promociones con validación de fechas y vigencia automática).
+
+### Cierre 2026-12-21 — HU-09 (CRUD de categorías)
+
+- **Rama activa:** `feat/hu06-hu07-base`.
+- **Historia atendida:** HU-09 (CRUD completo de categorías protegido por `@login_required`). Siguiente pendiente: HU-08 (CRUD de productos); HU-10 (promociones) continúa pendiente después.
+- **Endpoints implementados:**
+  - `GET /admin/categorias` → listado con conteo de productos asociados y formulario de alta.
+  - `POST /admin/categorias/crear` → alta con validación y slug automático.
+  - `GET|POST /admin/categorias/<int:categoria_id>/editar` → formulario precargado y actualización.
+  - `POST /admin/categorias/<int:categoria_id>/eliminar` → baja con bloqueo por productos asociados.
+- **Reglas de negocio aplicadas:**
+  - Nombre obligatorio, recortado de espacios, máximo 80 caracteres y con al menos una letra o número.
+  - Slug limpio generado con normalización NFKD a ASCII, minúsculas y guiones (`Útiles escolares` → `utiles-escolares`).
+  - Unicidad de nombre (comparación sin distinguir mayúsculas/minúsculas) y slug antes de escribir, excluyendo la propia categoría al editar; se captura además `UniqueViolation` para condiciones de carrera. Mensajes claros: nombre duplicado o slug ya en uso por otra categoría.
+  - Editar regenera nombre y slug; al eliminar se cuenta `productos` por `categoria_id` y se bloquea con mensaje indicando cuántos productos tiene. Se captura `ForeignKeyViolation` como respaldo del `ON DELETE RESTRICT` de la base.
+  - Patrón PRG con `flash()` y avisos en la interfaz; formularios re-renderizan con el valor ingresado ante errores de validación.
+- **Archivos modificados:** `routes/admin.py`, `templates/admin/categorias.html`, `templates/base.html` (bloque global de mensajes flash), `templates/admin/dashboard.html` (descripción de la tarjeta de Categorías), `static/css/base.css` (`code`), `static/css/layout.css` (`.admin-split` responsivo), `static/css/components.css` (`.btn--danger`, `.alert--success`, `.flash-stack`, `.form-actions`, `.table-actions`, `.inline-form`, `.text-right`), `AGENTS.MD`.
+- **Archivos creados:** ninguno permanente (el script de smoke test temporal se eliminó al finalizar las pruebas).
+- **Base de datos:** sin cambios en `database/schema.sql`. Se respetaron `categorias.nombre`/`slug` únicos y `productos.categoria_id REFERENCES categorias(id) ON DELETE RESTRICT`.
+- **Pruebas ejecutadas:** `py_compile` sobre `app.py` y los tres blueprints; verificación de llaves CSS; `flask routes` confirma los cinco endpoints de categorías; smoke test real con `app.test_client()` y PostgreSQL usando el `venv` de Windows: POST sin sesión redirige a `/admin/login` y no crea datos; validaciones de nombre vacío/solo símbolos/mayor a 80; creación con slug limpio y mensaje de éxito; duplicado por nombre y duplicado por slug con otro nombre; edición con regeneración de slug; edición hacia nombre duplicado; bloqueo de borrado con 1 producto insertado temporalmente y conteo visible en la tabla; borrado de categoría vacía; borrado tras quitar el producto; edición de categoría inexistente. Limpieza final verificada: 0 categorías y 0 productos de prueba en la base.
+- **Siguiente paso pendiente:** implementar HU-08 (CRUD de productos: activar/desactivar sin borrar, temporada/novedad, precio fijo/referencial y confirmación al eliminar); después HU-10 (CRUD de promociones).
